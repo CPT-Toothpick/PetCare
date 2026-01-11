@@ -1,0 +1,790 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Pet Care Tracker</title>
+    <script crossorigin src="https://unpkg.com/react@18/umd/react.production.min.js"></script>
+    <script crossorigin src="https://unpkg.com/react-dom@18/umd/react-dom.production.min.js"></script>
+    <script src="https://unpkg.com/@babel/standalone/babel.min.js"></script>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 1rem;
+        }
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+            background: white;
+            border-radius: 12px;
+            box-shadow: 0 20px 60px rgba(0,0,0,0.3);
+            padding: 2rem;
+        }
+        .header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            margin-bottom: 2rem;
+            flex-wrap: wrap;
+            gap: 1rem;
+        }
+        .header h1 {
+            color: #1e40af;
+            font-size: 2rem;
+        }
+        .tabs {
+            display: flex;
+            gap: 0.5rem;
+            margin-bottom: 2rem;
+            border-bottom: 2px solid #e5e7eb;
+        }
+        .tab {
+            padding: 0.75rem 1.5rem;
+            background: none;
+            border: none;
+            border-bottom: 3px solid transparent;
+            cursor: pointer;
+            font-size: 1rem;
+            font-weight: 500;
+            color: #6b7280;
+            transition: all 0.3s;
+        }
+        .tab.active {
+            color: #6366f1;
+            border-bottom-color: #6366f1;
+        }
+        .tab:hover {
+            color: #4f46e5;
+        }
+        .badge {
+            display: inline-block;
+            padding: 0.25rem 0.5rem;
+            border-radius: 12px;
+            font-size: 0.75rem;
+            font-weight: 600;
+            margin-left: 0.5rem;
+        }
+        .badge.overdue {
+            background: #fee2e2;
+            color: #dc2626;
+        }
+        .badge.due-soon {
+            background: #fef3c7;
+            color: #d97706;
+        }
+        .badge.ok {
+            background: #dcfce7;
+            color: #16a34a;
+        }
+        .filters {
+            display: flex;
+            gap: 1rem;
+            margin-bottom: 1.5rem;
+            flex-wrap: wrap;
+        }
+        .filter-group {
+            display: flex;
+            flex-direction: column;
+            gap: 0.5rem;
+        }
+        .filter-group label {
+            font-size: 0.875rem;
+            font-weight: 500;
+            color: #374151;
+        }
+        select, input, textarea {
+            padding: 0.5rem;
+            border: 2px solid #d1d5db;
+            border-radius: 6px;
+            font-size: 0.875rem;
+        }
+        select:focus, input:focus, textarea:focus {
+            outline: none;
+            border-color: #6366f1;
+        }
+        .task-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(350px, 1fr));
+            gap: 1rem;
+            margin-bottom: 2rem;
+        }
+        .task-card {
+            background: white;
+            border: 2px solid #e5e7eb;
+            border-radius: 8px;
+            padding: 1.5rem;
+            transition: all 0.3s;
+        }
+        .task-card:hover {
+            box-shadow: 0 4px 12px rgba(0,0,0,0.1);
+            transform: translateY(-2px);
+        }
+        .task-card.overdue {
+            border-color: #fca5a5;
+            background: #fef2f2;
+        }
+        .task-card.due-soon {
+            border-color: #fcd34d;
+            background: #fffbeb;
+        }
+        .task-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: start;
+            margin-bottom: 1rem;
+        }
+        .task-title {
+            font-size: 1.25rem;
+            font-weight: 600;
+            color: #1f2937;
+        }
+        .task-info {
+            display: flex;
+            flex-direction: column;
+            gap: 0.5rem;
+            margin-bottom: 1rem;
+            font-size: 0.875rem;
+            color: #6b7280;
+        }
+        .task-info-row {
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+        .task-info-label {
+            font-weight: 600;
+            min-width: 80px;
+        }
+        .task-instructions {
+            background: #f9fafb;
+            padding: 1rem;
+            border-radius: 6px;
+            margin-bottom: 1rem;
+            font-size: 0.875rem;
+            color: #4b5563;
+        }
+        .task-notes {
+            background: #eff6ff;
+            padding: 0.75rem;
+            border-radius: 6px;
+            margin-bottom: 1rem;
+            font-size: 0.875rem;
+            border-left: 3px solid #3b82f6;
+        }
+        .task-actions {
+            display: flex;
+            gap: 0.5rem;
+            flex-wrap: wrap;
+        }
+        button {
+            padding: 0.5rem 1rem;
+            border: none;
+            border-radius: 6px;
+            font-size: 0.875rem;
+            font-weight: 500;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+        .btn-primary {
+            background: #6366f1;
+            color: white;
+        }
+        .btn-primary:hover {
+            background: #4f46e5;
+        }
+        .btn-success {
+            background: #16a34a;
+            color: white;
+        }
+        .btn-success:hover {
+            background: #15803d;
+        }
+        .btn-danger {
+            background: #dc2626;
+            color: white;
+        }
+        .btn-danger:hover {
+            background: #b91c1c;
+        }
+        .btn-secondary {
+            background: #e5e7eb;
+            color: #374151;
+        }
+        .btn-secondary:hover {
+            background: #d1d5db;
+        }
+        .form-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 1rem;
+            margin-bottom: 1rem;
+        }
+        .form-group {
+            display: flex;
+            flex-direction: column;
+            gap: 0.5rem;
+        }
+        .form-group label {
+            font-size: 0.875rem;
+            font-weight: 500;
+            color: #374151;
+        }
+        .form-group.full-width {
+            grid-column: 1 / -1;
+        }
+        textarea {
+            min-height: 100px;
+            resize: vertical;
+        }
+        .modal {
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: rgba(0,0,0,0.5);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            z-index: 1000;
+            padding: 1rem;
+        }
+        .modal-content {
+            background: white;
+            border-radius: 12px;
+            padding: 2rem;
+            max-width: 600px;
+            width: 100%;
+            max-height: 90vh;
+            overflow-y: auto;
+        }
+        .modal-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 1.5rem;
+        }
+        .modal-header h2 {
+            font-size: 1.5rem;
+            color: #1f2937;
+        }
+        .close-btn {
+            background: none;
+            border: none;
+            font-size: 1.5rem;
+            cursor: pointer;
+            color: #6b7280;
+            padding: 0;
+            width: 30px;
+            height: 30px;
+        }
+        .close-btn:hover {
+            color: #374151;
+        }
+        .empty-state {
+            text-align: center;
+            padding: 3rem;
+            color: #6b7280;
+        }
+        .empty-state h3 {
+            font-size: 1.25rem;
+            margin-bottom: 0.5rem;
+        }
+        .stats {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 1rem;
+            margin-bottom: 2rem;
+        }
+        .stat-card {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 1.5rem;
+            border-radius: 8px;
+            text-align: center;
+        }
+        .stat-value {
+            font-size: 2rem;
+            font-weight: bold;
+            margin-bottom: 0.5rem;
+        }
+        .stat-label {
+            font-size: 0.875rem;
+            opacity: 0.9;
+        }
+        .loading {
+            text-align: center;
+            padding: 2rem;
+            color: #6b7280;
+        }
+        .error {
+            background: #fee2e2;
+            color: #dc2626;
+            padding: 1rem;
+            border-radius: 6px;
+            margin-bottom: 1rem;
+        }
+        @media (max-width: 768px) {
+            .container {
+                padding: 1rem;
+            }
+            .header h1 {
+                font-size: 1.5rem;
+            }
+            .task-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div id="root"></div>
+    
+    <script type="text/babel">
+        const { useState, useEffect } = React;
+
+        const SHEETS_URL = 'https://script.google.com/macros/s/AKfycbwQ8iIUtSaG9Hqy6DjPV1poPAx-CIHuToecVRnbjYmQUPz9s-KaU34Qsbn7ksHDVKEm/exec';
+
+        const PetCareTracker = () => {
+          const [activeTab, setActiveTab] = useState('dashboard');
+          const [tasks, setTasks] = useState([]);
+          const [completions, setCompletions] = useState([]);
+          const [showAddModal, setShowAddModal] = useState(false);
+          const [showCompleteModal, setShowCompleteModal] = useState(false);
+          const [selectedTask, setSelectedTask] = useState(null);
+          const [filterOwner, setFilterOwner] = useState('all');
+          const [filterAnimal, setFilterAnimal] = useState('all');
+          const [filterStatus, setFilterStatus] = useState('all');
+          const [loading, setLoading] = useState(false);
+          const [error, setError] = useState(null);
+
+          const animals = ['Dog', 'Birds', 'Fish'];
+          const owners = ['Dave', 'Rosalie', 'Adam', 'Tyson', 'Renee'];
+          const frequencies = ['Daily', 'Weekly', 'Bi-weekly', 'Monthly'];
+
+          // Load data from Google Sheets
+          const loadData = async () => {
+            setLoading(true);
+            setError(null);
+            try {
+              const tasksResponse = await fetch(`${SHEETS_URL}?action=getTasks`);
+              const tasksData = await tasksResponse.json();
+              
+              const completionsResponse = await fetch(`${SHEETS_URL}?action=getCompletions`);
+              const completionsData = await completionsResponse.json();
+              
+              setTasks(tasksData.tasks || []);
+              setCompletions(completionsData.completions || []);
+            } catch (err) {
+              console.error('Error loading data:', err);
+              setError('Failed to load data. Please refresh the page.');
+            }
+            setLoading(false);
+          };
+
+          useEffect(() => {
+            loadData();
+          }, []);
+
+          const getTaskStatus = (dueDate) => {
+            const today = new Date();
+            today.setHours(0, 0, 0, 0);
+            const due = new Date(dueDate);
+            due.setHours(0, 0, 0, 0);
+            const diffDays = Math.floor((due - today) / (1000 * 60 * 60 * 24));
+            
+            if (diffDays < 0) return 'overdue';
+            if (diffDays <= 1) return 'due-soon';
+            return 'ok';
+          };
+
+          const getStatusBadge = (status) => {
+            if (status === 'overdue') return <span className="badge overdue">OVERDUE</span>;
+            if (status === 'due-soon') return <span className="badge due-soon">Due Soon</span>;
+            return <span className="badge ok">On Track</span>;
+          };
+
+          const filteredTasks = tasks.filter(task => {
+            if (filterOwner !== 'all' && task.owner !== filterOwner) return false;
+            if (filterAnimal !== 'all' && task.animal !== filterAnimal) return false;
+            if (filterStatus !== 'all' && getTaskStatus(task.dueDate) !== filterStatus) return false;
+            return true;
+          });
+
+          const stats = {
+            total: tasks.length,
+            overdue: tasks.filter(t => getTaskStatus(t.dueDate) === 'overdue').length,
+            dueSoon: tasks.filter(t => getTaskStatus(t.dueDate) === 'due-soon').length,
+            completed: completions.filter(c => c.completedDate === new Date().toISOString().split('T')[0]).length
+          };
+
+          const deleteTask = async (taskId) => {
+            if (!confirm('Are you sure you want to delete this task?')) return;
+            
+            try {
+              await fetch(SHEETS_URL, {
+                method: 'POST',
+                body: JSON.stringify({ action: 'deleteTask', id: taskId })
+              });
+              await loadData();
+            } catch (err) {
+              console.error('Error deleting task:', err);
+              alert('Failed to delete task');
+            }
+          };
+
+          const TaskCard = ({ task }) => {
+            const status = getTaskStatus(task.dueDate);
+            return (
+              <div className={`task-card ${status}`}>
+                <div className="task-header">
+                  <div className="task-title">{task.task}</div>
+                  {getStatusBadge(status)}
+                </div>
+                <div className="task-info">
+                  <div className="task-info-row">
+                    <span className="task-info-label">Animal:</span>
+                    <span>{task.animal}</span>
+                  </div>
+                  <div className="task-info-row">
+                    <span className="task-info-label">Owner:</span>
+                    <span>{task.owner}</span>
+                  </div>
+                  <div className="task-info-row">
+                    <span className="task-info-label">Due Date:</span>
+                    <span>{new Date(task.dueDate).toLocaleDateString()}</span>
+                  </div>
+                  <div className="task-info-row">
+                    <span className="task-info-label">Frequency:</span>
+                    <span>{task.frequency}</span>
+                  </div>
+                </div>
+                {task.instructions && (
+                  <div className="task-instructions">
+                    <strong>Instructions:</strong><br/>
+                    {task.instructions}
+                  </div>
+                )}
+                {task.lastNotes && (
+                  <div className="task-notes">
+                    <strong>Last Notes:</strong><br/>
+                    {task.lastNotes}
+                  </div>
+                )}
+                <div className="task-actions">
+                  <button 
+                    className="btn-success"
+                    onClick={() => {
+                      setSelectedTask(task);
+                      setShowCompleteModal(true);
+                    }}
+                  >
+                    ✓ Complete
+                  </button>
+                  <button 
+                    className="btn-danger"
+                    onClick={() => deleteTask(task.id)}
+                  >
+                    Delete
+                  </button>
+                </div>
+              </div>
+            );
+          };
+
+          const AddTaskModal = () => {
+            const [formData, setFormData] = useState({
+              animal: 'Dog',
+              owner: 'Dave',
+              task: '',
+              frequency: 'Daily',
+              dueDate: new Date().toISOString().split('T')[0],
+              instructions: ''
+            });
+
+            const handleSubmit = async (e) => {
+              e.preventDefault();
+              try {
+                await fetch(SHEETS_URL, {
+                  method: 'POST',
+                  body: JSON.stringify({
+                    action: 'addTask',
+                    ...formData,
+                    lastNotes: ''
+                  })
+                });
+                await loadData();
+                setShowAddModal(false);
+              } catch (err) {
+                console.error('Error adding task:', err);
+                alert('Failed to add task');
+              }
+            };
+
+            return (
+              <div className="modal" onClick={() => setShowAddModal(false)}>
+                <div className="modal-content" onClick={(e) => e.stopPropagation()}>
+                  <div className="modal-header">
+                    <h2>Add New Task</h2>
+                    <button className="close-btn" onClick={() => setShowAddModal(false)}>×</button>
+                  </div>
+                  <form onSubmit={handleSubmit}>
+                    <div className="form-grid">
+                      <div className="form-group">
+                        <label>Animal Type</label>
+                        <select value={formData.animal} onChange={(e) => setFormData({...formData, animal: e.target.value})}>
+                          {animals.map(a => <option key={a} value={a}>{a}</option>)}
+                        </select>
+                      </div>
+                      <div className="form-group">
+                        <label>Task Owner</label>
+                        <select value={formData.owner} onChange={(e) => setFormData({...formData, owner: e.target.value})}>
+                          {owners.map(o => <option key={o} value={o}>{o}</option>)}
+                        </select>
+                      </div>
+                      <div className="form-group">
+                        <label>Task Name</label>
+                        <input 
+                          type="text" 
+                          value={formData.task}
+                          onChange={(e) => setFormData({...formData, task: e.target.value})}
+                          required
+                        />
+                      </div>
+                      <div className="form-group">
+                        <label>Frequency</label>
+                        <select value={formData.frequency} onChange={(e) => setFormData({...formData, frequency: e.target.value})}>
+                          {frequencies.map(f => <option key={f} value={f}>{f}</option>)}
+                        </select>
+                      </div>
+                      <div className="form-group">
+                        <label>Next Due Date</label>
+                        <input 
+                          type="date" 
+                          value={formData.dueDate}
+                          onChange={(e) => setFormData({...formData, dueDate: e.target.value})}
+                          required
+                        />
+                      </div>
+                      <div className="form-group full-width">
+                        <label>Detailed Instructions</label>
+                        <textarea 
+                          value={formData.instructions}
+                          onChange={(e) => setFormData({...formData, instructions: e.target.value})}
+                          placeholder="How to complete this task..."
+                        />
+                      </div>
+                    </div>
+                    <div style={{display: 'flex', gap: '0.5rem', justifyContent: 'flex-end'}}>
+                      <button type="button" className="btn-secondary" onClick={() => setShowAddModal(false)}>Cancel</button>
+                      <button type="submit" className="btn-primary">Add Task</button>
+                    </div>
+                  </form>
+                </div>
+              </div>
+            );
+          };
+
+          const CompleteTaskModal = () => {
+            const [notes, setNotes] = useState('');
+            const [completedBy, setCompletedBy] = useState(selectedTask?.owner || 'Dave');
+
+            const handleSubmit = async (e) => {
+              e.preventDefault();
+              try {
+                const completedDate = new Date().toISOString().split('T')[0];
+                
+                // Calculate next due date
+                const nextDate = new Date(selectedTask.dueDate);
+                if (selectedTask.frequency === 'Daily') nextDate.setDate(nextDate.getDate() + 1);
+                else if (selectedTask.frequency === 'Weekly') nextDate.setDate(nextDate.getDate() + 7);
+                else if (selectedTask.frequency === 'Bi-weekly') nextDate.setDate(nextDate.getDate() + 14);
+                else if (selectedTask.frequency === 'Monthly') nextDate.setMonth(nextDate.getMonth() + 1);
+                
+                await fetch(SHEETS_URL, {
+                  method: 'POST',
+                  body: JSON.stringify({
+                    action: 'addCompletion',
+                    taskId: selectedTask.id,
+                    completedBy,
+                    completedDate,
+                    notes,
+                    nextDueDate: nextDate.toISOString().split('T')[0],
+                    taskAnimal: selectedTask.animal,
+                    taskOwner: selectedTask.owner,
+                    taskName: selectedTask.task,
+                    taskFrequency: selectedTask.frequency,
+                    taskInstructions: selectedTask.instructions
+                  })
+                });
+                
+                await loadData();
+                setShowCompleteModal(false);
+                setSelectedTask(null);
+              } catch (err) {
+                console.error('Error completing task:', err);
+                alert('Failed to complete task');
+              }
+            };
+
+            return (
+              <div className="modal" onClick={() => setShowCompleteModal(false)}>
+                <div className="modal-content" onClick={(e) => e.stopPropagation()}>
+                  <div className="modal-header">
+                    <h2>Complete Task: {selectedTask?.task}</h2>
+                    <button className="close-btn" onClick={() => setShowCompleteModal(false)}>×</button>
+                  </div>
+                  <form onSubmit={handleSubmit}>
+                    <div className="form-group">
+                      <label>Completed By</label>
+                      <select value={completedBy} onChange={(e) => setCompletedBy(e.target.value)}>
+                        {owners.map(o => <option key={o} value={o}>{o}</option>)}
+                      </select>
+                    </div>
+                    <div className="form-group">
+                      <label>Notes (condition, observations, reminders for next time)</label>
+                      <textarea 
+                        value={notes}
+                        onChange={(e) => setNotes(e.target.value)}
+                        placeholder="e.g., Water was low, dog seemed tired, etc."
+                      />
+                    </div>
+                    <div style={{display: 'flex', gap: '0.5rem', justifyContent: 'flex-end', marginTop: '1rem'}}>
+                      <button type="button" className="btn-secondary" onClick={() => setShowCompleteModal(false)}>Cancel</button>
+                      <button type="submit" className="btn-success">✓ Mark Complete</button>
+                    </div>
+                  </form>
+                </div>
+              </div>
+            );
+          };
+
+          if (loading && tasks.length === 0) {
+            return (
+              <div className="container">
+                <div className="loading">
+                  <h2>Loading pet care tasks...</h2>
+                </div>
+              </div>
+            );
+          }
+
+          return (
+            <div className="container">
+              <div className="header">
+                <h1>🐾 Pet Care Tracker</h1>
+                <button className="btn-primary" onClick={() => setShowAddModal(true)}>
+                  + Add New Task
+                </button>
+              </div>
+
+              {error && <div className="error">{error}</div>}
+
+              <div className="stats">
+                <div className="stat-card">
+                  <div className="stat-value">{stats.total}</div>
+                  <div className="stat-label">Total Tasks</div>
+                </div>
+                <div className="stat-card">
+                  <div className="stat-value">{stats.overdue}</div>
+                  <div className="stat-label">Overdue</div>
+                </div>
+                <div className="stat-card">
+                  <div className="stat-value">{stats.dueSoon}</div>
+                  <div className="stat-label">Due Soon</div>
+                </div>
+                <div className="stat-card">
+                  <div className="stat-value">{stats.completed}</div>
+                  <div className="stat-label">Completed Today</div>
+                </div>
+              </div>
+
+              <div className="tabs">
+                <button 
+                  className={`tab ${activeTab === 'dashboard' ? 'active' : ''}`}
+                  onClick={() => setActiveTab('dashboard')}
+                >
+                  Dashboard
+                </button>
+                <button 
+                  className={`tab ${activeTab === 'history' ? 'active' : ''}`}
+                  onClick={() => setActiveTab('history')}
+                >
+                  History
+                </button>
+              </div>
+
+              {activeTab === 'dashboard' && (
+                <>
+                  <div className="filters">
+                    <div className="filter-group">
+                      <label>Filter by Owner</label>
+                      <select value={filterOwner} onChange={(e) => setFilterOwner(e.target.value)}>
+                        <option value="all">All Owners</option>
+                        {owners.map(o => <option key={o} value={o}>{o}</option>)}
+                      </select>
+                    </div>
+                    <div className="filter-group">
+                      <label>Filter by Animal</label>
+                      <select value={filterAnimal} onChange={(e) => setFilterAnimal(e.target.value)}>
+                        <option value="all">All Animals</option>
+                        {animals.map(a => <option key={a} value={a}>{a}</option>)}
+                      </select>
+                    </div>
+                    <div className="filter-group">
+                      <label>Filter by Status</label>
+                      <select value={filterStatus} onChange={(e) => setFilterStatus(e.target.value)}>
+                        <option value="all">All Status</option>
+                        <option value="overdue">Overdue</option>
+                        <option value="due-soon">Due Soon</option>
+                        <option value="ok">On Track</option>
+                      </select>
+                    </div>
+                  </div>
+
+                  {filteredTasks.length === 0 ? (
+                    <div className="empty-state">
+                      <h3>No tasks found</h3>
+                      <p>Add your first pet care task to get started!</p>
+                    </div>
+                  ) : (
+                    <div className="task-grid">
+                      {filteredTasks.map(task => (
+                        <TaskCard key={task.id} task={task} />
+                      ))}
+                    </div>
+                  )}
+                </>
+              )}
+
+              {activeTab === 'history' && (
+                <div className="empty-state">
+                  <h3>Completion History</h3>
+                  <p>Showing {completions.length} completed tasks</p>
+                  {completions.slice(0, 10).map(c => (
+                    <div key={c.id} style={{padding: '1rem', borderBottom: '1px solid #e5e7eb', textAlign: 'left'}}>
+                      <strong>Task ID {c.taskId}</strong> completed by {c.completedBy} on {new Date(c.completedDate).toLocaleDateString()}
+                      {c.notes && <div style={{color: '#6b7280', fontSize: '0.875rem', marginTop: '0.5rem'}}>{c.notes}</div>}
+                    </div>
+                  ))}
+                </div>
+              )}
+
+              {showAddModal && <AddTaskModal />}
+              {showCompleteModal && <CompleteTaskModal />}
+            </div>
+          );
+        };
+
+        const root = ReactDOM.createRoot(document.getElementById('root'));
+        root.render(<PetCareTracker />);
+    </script>
+</body>
+</html>
